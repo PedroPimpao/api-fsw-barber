@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Barbershop {
+  id                 String               @id
+  name               String
+  address            String
+  phones             String[]
+  description        String
+  imageUrl           String
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime
+  BarbershopServices BarbershopServices[]
+}
+
+model BarbershopServices {
+  id           String     @id
+  name         String
+  description  String
+  imageUrl     String
+  price        Decimal    @db.Decimal(10, 2)
+  barbershopId String
+  Barbershop   Barbershop @relation(fields: [barbershopId], references: [id])
+  Booking      Booking[]
+}
+
+model Booking {
+  id                 String             @id
+  userId             String
+  serviceId          String
+  date               DateTime
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime
+  BarbershopServices BarbershopServices @relation(fields: [serviceId], references: [id])
+  users              users              @relation(fields: [userId], references: [id])
+}
+
+model accounts {
+  id                  String  @id
+  user_id             String
+  type                String
+  provider            String
+  provider_account_id String
+  refresh_token       String?
+  access_token        String?
+  expires_at          Int?
+  token_type          String?
+  scope               String?
+  id_token            String?
+  session_state       String?
+  users               users   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([provider, provider_account_id])
+}
+
+model sessions {
+  id            String   @id
+  session_token String   @unique
+  user_id       String
+  expires       DateTime
+  users         users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model users {
+  id             String     @id
+  name           String?
+  email          String?    @unique
+  email_verified DateTime?
+  image          String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime
+  Booking        Booking[]
+  accounts       accounts[]
+  sessions       sessions[]
+}
+
+model verification_tokens {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
